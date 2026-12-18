@@ -1,0 +1,10 @@
+# Python >= 3.10 (tested with 3.10 and 3.13)
+# For NVIDIA GPUs, install the CUDA build of JAX instead: pip install -U "jax[cuda12]"
+jax>=0.4.25
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.6
+
+# Fig. 7 only
+qiskit>=1.4
+qiskit-ibm-runtime>=0.50   # contains the FakeMarrakesh calibration snapshot

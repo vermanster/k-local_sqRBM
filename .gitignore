@@ -1,0 +1,22 @@
+# Data and results (archived on Zenodo; see README)
+Dataset/
+Trained_data_demidik/
+Trained_min_m/
+Trained_data_cttf/
+Trained_data_random/
+IBM_simulation_results/
+Final_Figures/
+Final_figures_app/
+Run_logs/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.ipynb_checkpoints/
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
