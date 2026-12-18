@@ -2,11 +2,9 @@
 
 Code for the paper
 
-> H. Verma and S. Das, *Local Connectivity as a Resource for Quantum Generative Learning*, arXiv:XXXX.XXXXX (2026).
+> H. Verma and S. Das, *Local Connectivity in Quantum Generative Models: When Less Is Enough*, arXiv:
 
 The scripts generate the target distributions, train k-local semi-quantum restricted Boltzmann machines (sqRBMs) and classical RBMs, and produce every data figure in the paper. Each hidden unit couples to only k of the n visible units, and the scripts measure how the learning accuracy depends on k.
-
-The trained data and generated targets are archived separately on Zenodo: **[DOI: 10.5281/zenodo.XXXXXXX](https://doi.org/10.5281/zenodo.XXXXXXX)**. With that archive, every figure can be redrawn in seconds without retraining.
 
 ## Contents
 
@@ -52,7 +50,7 @@ julia --project=. -e 'using Pkg; Pkg.add(["Yao", "Statistics", "DelimitedFiles"]
 
 ## Data
 
-All scripts read and write folders next to themselves, so run them from the repository root. The data folders are not tracked by Git. Download them from Zenodo and unpack them in the repository root, or regenerate them with the scripts below.
+All scripts read and write folders next to themselves, so run them from the repository root.
 
 ```
 Dataset/
@@ -68,11 +66,10 @@ IBM_simulation_results/hardware_cost_vs_k.csv            Fig. 7
 
 Each `logs_…` folder contains `phase_plot_summary.csv` (mean final KL and TVD per connectivity k and measurement rate p), `phase_plot_raw.csv` (the same per target), and the full loss history of every target under `p_{p}/…/sample_{s}_loss.csv`. Random-connectivity runs also save the mask used at each k under `masks/`.
 
-**Basis ordering.** Row v + 1 of a target file holds P(v), with visible unit i as bit i of v (qubit 1 is the least significant bit). This is Yao's little-endian convention, and the Python code uses the same one.
 
 ## Reproducing the figures
 
-Every plotting script reads only the saved results, so with the Zenodo data you can skip the training lines.
+Every plotting script reads only the saved results, 
 
 ```bash
 # Fig. 3: targets for n = 6..12, 101 values of p, 200 circuit realisations each
@@ -119,24 +116,6 @@ Options of `fig6_train_cttf.py`:
 **Targets (Fig. 3).** Each target is the computational-basis distribution |⟨v|ψ(p)⟩|² of an n-qubit chain evolved from |0…0⟩ through L = 10n layers. Each layer is a brickwork of Haar-random two-qubit gates (open boundaries), followed by a projective Z measurement of each qubit with probability p, including after the final layer. The random seed is set separately for each (n, p).
 
 **Connectivity.** Hidden unit j is placed at position j·n/m on the ring of visible units and couples to its k nearest visible units in periodic distance, with ties going to the lower index (Appendix E). With `--connectivity random`, each hidden unit couples to k randomly chosen visible units instead, with one seeded mask per k (Appendix H).
-
-**Training settings.**
-
-| | Benchmarks (Figs. 4, 10) | Calibration (Fig. 5) | CTTF (Figs. 6, 8, 11) |
-|---|---|---|---|
-| Models | RBM, XZ and XYZ sqRBM | XYZ sqRBM, k = n | XYZ sqRBM (and RBM for Fig. 8) |
-| Optimizer | AMSGrad, learning rate 0.05 | AMSGrad, learning rate 0.05 | AMSGrad, learning rate 0.05 with cosine decay |
-| Gradient clipping | elementwise to ±5 | none | global norm 1.0 |
-| Initialisation | U(±0.1); U(±0.5) for parity | U(±1/√n) | U(±1/√k) |
-| Iterations | 2000; 3000 for parity | 2000 | 2000 |
-| Repetitions | 200 seeds × 3 initialisations | 50 targets | 51 targets per p, 101 values of p |
-| Hidden units m | `M_HIDDEN` in `fig4_train_datasets.py` | increased from `START_M[n]` until KL ≤ 0.1 | `M_HIDDEN` in `fig6_train_cttf.py` |
-
-All runs use β = 1 and 64-bit floating point. The target instances for Figs. 5, 6, 8 and 11 are drawn with seed 42 from samples 1–100 of each `Probs_{n}/p_{p}` folder. Fig. 8 uses the 50 targets that Fig. 5 also uses.
-
-**Minimum sufficient connectivity (Fig. 8).** For each target, k* is the smallest k at which the final KL divergence is at most 0.1. The figure shows the average of k* over the targets at each p, with 95% bootstrap intervals. A target that never reaches the threshold at any k ≤ n is counted as k* = n + 1, so the average is a lower bound wherever this happens (marked with triangles). The lower panel shows how many targets never reach it.
-
-**Hardware cost (Fig. 7).** One layer of thermofield-double preparation of the Gibbs state, for n = 11, m = 30 and k = 1…11, is compiled with Qiskit (optimisation level 3) to the `FakeMarrakesh` calibration snapshot, restricted to its largest connected set of qubits with CZ and readout errors below 5%. Each k is averaged over 20 seeds. The calibration data ships with `qiskit-ibm-runtime`, so results can differ slightly between versions of that package.
 
 ## Running on a cluster
 
